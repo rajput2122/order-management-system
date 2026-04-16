@@ -1,0 +1,266 @@
+{
+  "info": {
+    "_postman_id": "f316c126-50cc-4668-9a0c-cdc06f9a5187",
+    "name": "Order Management System",
+    "description": "Concurrent Order Management System — Licious SDE-3 Interview Round 1 Machine Coding\n\nAPIs:\n- POST /orders — Create a new order with multiple items\n- PATCH /orders/{orderId}/status — Update order status with valid state transitions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8888",
+      "description": "Base URL of the running Spring Boot app"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "description": "Captured automatically after creating an order"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create Order",
+      "description": "Creates a new order. Status defaults to BOOKED. orderId is auto-captured into the collection variable.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var json = pm.response.json();",
+              "if (json.data && json.data.orderId) {",
+              "    pm.collectionVariables.set('orderId', json.data.orderId);",
+              "    console.log('Captured orderId:', json.data.orderId);",
+              "}",
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Order status is BOOKED', function () {",
+              "    pm.expect(json.data.status).to.eql('BOOKED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"userId\": \"user-001\",\n  \"items\": [\n    {\n      \"itemId\": \"item-001\",\n      \"itemName\": \"Chicken Breast\",\n      \"quantity\": 2,\n      \"price\": 349.0\n    },\n    {\n      \"itemId\": \"item-002\",\n      \"itemName\": \"Mutton Keema\",\n      \"quantity\": 1,\n      \"price\": 499.0\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders"]
+        }
+      }
+    },
+    {
+      "name": "Update Status — BOOKED to CONFIRMED",
+      "description": "Valid transition: BOOKED → CONFIRMED. Uses orderId captured from Create Order.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Order status is CONFIRMED', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.data.status).to.eql('CONFIRMED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "{{orderId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "Update Status — CONFIRMED to EXPIRED",
+      "description": "Valid transition: CONFIRMED → EXPIRED.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Order status is EXPIRED', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.data.status).to.eql('EXPIRED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"status\": \"EXPIRED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "{{orderId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "Update Status — BOOKED to CANCELED",
+      "description": "Valid transition: BOOKED → CANCELED. Create a fresh order first before running this.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Order status is CANCELED', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.data.status).to.eql('CANCELED');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"status\": \"CANCELED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "{{orderId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "Update Status — Invalid Transition (409)",
+      "description": "Invalid transition: EXPIRED → CONFIRMED. Expects 409 Conflict.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 409', function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test('Error code is INVALID_TRANSITION', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.error.code).to.eql('INVALID_TRANSITION');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders/{{orderId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "{{orderId}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "Update Status — Order Not Found (400)",
+      "description": "Passing a non-existent orderId. Expects 400 Bad Request.",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('Error code is BAD_REQUEST', function () {",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.error.code).to.eql('BAD_REQUEST');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"status\": \"CONFIRMED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/orders/non-existent-id/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["orders", "non-existent-id", "status"]
+        }
+      }
+    }
+  ]
+}
